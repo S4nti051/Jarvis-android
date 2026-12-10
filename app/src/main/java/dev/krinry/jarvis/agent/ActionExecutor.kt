@@ -101,7 +101,7 @@ object ActionExecutor {
      */
     fun execute(action: AgentAction, nodes: List<UiTreeExtractor.UiNode>): String {
         val service = AutoAgentService.instance
-            ?: return "❌ Accessibility service nahi chal rahi"
+            ?: return "❌ El servicio de accesibilidad no está activo"
 
         return when (action.action) {
             "click" -> executeClick(action, nodes, service)
@@ -112,7 +112,7 @@ object ActionExecutor {
             "home" -> { service.pressHome(); "✅ Home dabaya" }
             "recent" -> { service.openRecents(); "✅ Recent apps khule" }
             "open_app" -> {
-                val appName = action.appName ?: action.text ?: return "❌ App ka naam nahi diya"
+                val appName = action.appName ?: action.text ?: return "❌ No se indicó el nombre de la app"
                 openAppByName(service.applicationContext, appName)
             }
             "open_url" -> executeOpenUrl(action, service)
@@ -123,7 +123,7 @@ object ActionExecutor {
             "copy" -> executeCopy(service)
             "paste" -> executePaste(action, nodes, service)
             "select_all" -> executeSelectAll(action, nodes, service)
-            "open_notifications" -> { service.openNotifications(); "✅ Notifications khol diya" }
+            "open_notifications" -> { service.openNotifications(); "✅ Notificaciones abiertas" }
             "torch", "toggle_flashlight" -> {
                 val enable = action.text?.contains("off") != true && action.reason?.contains("off") != true
                 val (ok, msg) = HardwareControlBridge.toggleTorch(service.applicationContext, enable)
@@ -204,8 +204,8 @@ object ActionExecutor {
                 service.performGlobalSwipe(startX.toFloat(), startY.toFloat(), endX.toFloat(), endY.toFloat(), 350)
                 "✅ Drag kiya ($startX, $startY) se ($endX, $endY) tak"
             }
-            "wait" -> "⏳ Screen load ho raha hai..."
-            "done" -> "✅ Kaam ho gaya!"
+            "wait" -> "⏳ Cargando la pantalla..."
+            "done" -> "✅ ¡Listo!"
             else -> "❓ Unknown action: ${action.action}"
         }
     }
@@ -238,7 +238,7 @@ object ActionExecutor {
 
         if (uiNode == null) {
             Log.w(TAG, "Node $nodeId nahi mila, koi text match bhi nahi")
-            return "❌ Element nahi mila (node $nodeId) — screen badal gaya"
+            return "❌ No se encontró el elemento (node $nodeId): la pantalla cambió"
         }
 
         val label = uiNode.text.ifEmpty { uiNode.contentDescription }.ifEmpty { "element" }
@@ -256,7 +256,7 @@ object ActionExecutor {
             return "✅ '$label' pe tap kiya (gesture)"
         }
 
-        return "❌ '$label' pe click nahi ho paya"
+        return "❌ No se pudo tocar '$label'"
     }
 
     // =========================================================================
@@ -268,7 +268,7 @@ object ActionExecutor {
         service: AutoAgentService
     ): String {
         val nodeId = action.nodeId ?: return "❌ Type ke liye node_id chahiye"
-        val text = action.text ?: return "❌ Text nahi diya type ke liye"
+        val text = action.text ?: return "❌ No se indicó el texto a escribir"
 
         var uiNode = UiTreeExtractor.findNodeById(nodes, nodeId)
 
@@ -281,7 +281,7 @@ object ActionExecutor {
         }
 
         if (uiNode == null) {
-            return "❌ Text field nahi mila (node $nodeId)"
+            return "❌ No se encontró el campo de texto (node $nodeId)"
         }
 
         // Click to focus
@@ -289,7 +289,7 @@ object ActionExecutor {
         Thread.sleep(300)
 
         val success = service.setTextOnNode(uiNode.nodeInfo, text)
-        return if (success) "✅ Type kiya: '$text'" else "❌ Type nahi ho paya"
+        return if (success) "✅ Escrito: '$text'" else "❌ No se pudo escribir"
     }
 
     // =========================================================================
@@ -351,14 +351,14 @@ object ActionExecutor {
             "up" -> service.performGlobalSwipe(540f, 1500f, 540f, 500f, 350)
             else -> service.performGlobalSwipe(540f, 500f, 540f, 1500f, 350)
         }
-        return "✅ Swipe kiya: $direction"
+        return "✅ Deslizado: $direction"
     }
 
     // =========================================================================
     // Open URL
     // =========================================================================
     private fun executeOpenUrl(action: AgentAction, service: AutoAgentService): String {
-        val url = action.url ?: action.text ?: return "❌ URL nahi diya"
+        val url = action.url ?: action.text ?: return "❌ No se indicó la URL"
         val context = service.applicationContext
         return try {
             val finalUrl = if (url.startsWith("http://") || url.startsWith("https://")) url
@@ -368,7 +368,7 @@ object ActionExecutor {
             context.startActivity(intent)
             "✅ URL khola: $finalUrl"
         } catch (e: Exception) {
-            "❌ URL nahi khul paya: ${e.message}"
+            "❌ No se pudo abrir la URL: ${e.message}"
         }
     }
 
@@ -435,23 +435,23 @@ object ActionExecutor {
                 if (intent != null) {
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     context.startActivity(intent)
-                    "✅ '$label' khol diya"
+                    "✅ '$label' abierta"
                 } else {
                     val directIntent = Intent().apply {
                         setClassName(resolved.activityInfo.packageName, resolved.activityInfo.name)
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
                     context.startActivity(directIntent)
-                    "✅ '$label' khol diya (direct)"
+                    "✅ '$label' abierta (directo)"
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Launch failed: '$label'", e)
-                "❌ '$label' nahi khul paya: ${e.message}"
+                "❌ No se pudo abrir '$label': ${e.message}"
             }
         }
 
         Log.w(TAG, "App nahi mili: '$appName'")
-        return "❌ '$appName' app nahi mili device pe"
+        return "❌ No se encontró la app '$appName' en el dispositivo"
     }
 
     // =========================================================================
@@ -491,7 +491,7 @@ object ActionExecutor {
             focusedNode.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_COPY)
             return "✅ Text copy kiya"
         }
-        return "❌ Koi text field focused nahi hai"
+        return "❌ No hay ningún campo de texto seleccionado"
     }
 
     private fun executePaste(action: AgentAction, nodes: List<UiTreeExtractor.UiNode>, service: AutoAgentService): String {
@@ -512,7 +512,7 @@ object ActionExecutor {
             focusedNode.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_PASTE)
             return "✅ Text paste kiya"
         }
-        return "❌ Koi text field focused nahi hai"
+        return "❌ No hay ningún campo de texto seleccionado"
     }
 
     private fun executeSelectAll(action: AgentAction, nodes: List<UiTreeExtractor.UiNode>, service: AutoAgentService): String {
@@ -525,6 +525,6 @@ object ActionExecutor {
             focusedNode.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_SELECTION, args)
             return "✅ Sab text select kiya"
         }
-        return "❌ Koi text field focused nahi hai"
+        return "❌ No hay ningún campo de texto seleccionado"
     }
 }

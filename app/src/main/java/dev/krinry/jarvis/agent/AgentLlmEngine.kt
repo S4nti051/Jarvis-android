@@ -31,7 +31,7 @@ class AgentLlmEngine(private val context: Context) {
         // Compressed system prompt: ~600 tokens vs ~1800 before (67% savings)
         private const val SYSTEM_PROMPT = """You are Krinry, AI phone assistant. Full device control via AccessibilityService. Respond ONLY in valid JSON, no markdown.
 
-ACTIONS (JSON format: {"action":"X","speech":"Hindi or empty","reason":"why","status":"in_progress|done"} + action-specific fields):
+ACTIONS (JSON format: {"action":"X","speech":"Spanish or empty","reason":"why","status":"in_progress|done"} + action-specific fields):
 - open_app: +app_name | click: +node_id | type: +node_id,text | tap_xy: +x,y | long_press: +x,y
 - scroll_down/scroll_up | swipe: +text(left|right|up|down) | back/home/recent
 - open_url: +url | screenshot | copy | paste: +node_id | select_all | open_notifications
@@ -40,7 +40,7 @@ ACTIONS (JSON format: {"action":"X","speech":"Hindi or empty","reason":"why","st
 UI nodes: i=id,t=text,d=desc,T=type(B=Button,E=EditText,IB=ImageButton,TV=TextView,IV=ImageView),x=centerX,y=centerY,c=clickable,e=editable,s=scrollable. Use node_id(i) for click/type. Fallback: tap_xy with x,y coords.
 
 RULES:
-1. Speech: Hindi only. First step=short confirm, middle=empty, done=completion msg, error=Hindi explain
+1. Speech: neutral Spanish only. First step=short confirm, middle=empty, done=completion msg, error=Spanish explanation
 2. Apps: ALWAYS open_app first, never scroll home. Use exact name: "WhatsApp","YouTube","Chrome"
 3. NEVER say done early. After type→MUST click Send button→verify→done. Complete full task inside app
 4. Node missing? scroll→tap_xy→search by text. Give up only after trying all
@@ -64,18 +64,18 @@ RULES:
         currentJob?.cancel()
         currentJob = null
         ttsManager.stop()
-        onStatusUpdate?.invoke("⏹ Ruk gaya")
+        onStatusUpdate?.invoke("⏹ Detenido")
     }
 
     private suspend fun runAgentLoop(command: String) {
         val service = AutoAgentService.instance
         if (service == null) {
-            onStatusUpdate?.invoke("❌ Accessibility Service on nahi hai")
-            ttsManager.speak("Accessibility Service chalu karo pehle.")
+            onStatusUpdate?.invoke("❌ El servicio de accesibilidad no está activado")
+            ttsManager.speak("Primero activa el servicio de accesibilidad.")
             return
         }
 
-        onStatusUpdate?.invoke("🧠 Samajh raha hoon: \"$command\"")
+        onStatusUpdate?.invoke("🧠 Entendiendo: \"$command\"")
         Log.d(TAG, "Starting task: $command")
 
         for (iteration in 1..MAX_ITERATIONS) {
@@ -86,7 +86,7 @@ RULES:
             // 1. Screen padho
             val rootNode = service.getRootNode()
             if (rootNode == null) {
-                onStatusUpdate?.invoke("❌ Screen nahi padh paya")
+                onStatusUpdate?.invoke("❌ No se pudo leer la pantalla")
                 delay(800)
                 continue
             }
@@ -109,13 +109,13 @@ RULES:
             } catch (e: Exception) {
                 Log.e(TAG, "LLM call failed: ${e.message}")
                 onStatusUpdate?.invoke("❌ ${e.message?.take(50) ?: "Server error"}")
-                ttsManager.speak("Server se jawab nahi aaya.")
+                ttsManager.speak("El servidor no respondió.")
                 return
             }
 
             if (llmResponse == null) {
                 onStatusUpdate?.invoke("❌ Empty response from server")
-                ttsManager.speak("Server ne koi jawab nahi diya.")
+                ttsManager.speak("El servidor no devolvió ninguna respuesta.")
                 return
             }
 
@@ -132,7 +132,7 @@ RULES:
             // 6. Parse action
             val action = ActionExecutor.parseResponse(llmResponse)
             if (action == null) {
-                onStatusUpdate?.invoke("❌ Response samajh nahi aaya")
+                onStatusUpdate?.invoke("❌ No se entendió la respuesta")
                 // Don't stop — try again with fresh screen
                 delay(1000)
                 continue
@@ -149,7 +149,7 @@ RULES:
 
             // 9. Check if done
             if (action.status == "done" || action.action == "done") {
-                onStatusUpdate?.invoke("✅ Ho gaya: ${action.reason ?: "Task complete"}")
+                onStatusUpdate?.invoke("✅ Listo: ${action.reason ?: "Tarea completada"}")
                 delay(2500) // TTS finish hone do
                 return
             }
@@ -174,7 +174,7 @@ RULES:
         }
 
         onStatusUpdate?.invoke("⚠️ Bahut steps ho gaye ($MAX_ITERATIONS)")
-        ttsManager.speak("Kaam time pe complete nahi ho paya. Chhota command try karo.")
+        ttsManager.speak("La tarea no terminó a tiempo. Prueba con una orden más corta.")
     }
 
     /**
@@ -182,25 +182,25 @@ RULES:
      */
     private fun getHindiAction(action: String): String {
         return when (action) {
-            "click" -> "Click kar raha hoon"
-            "type" -> "Type kar raha hoon"
-            "scroll_down" -> "Neeche scroll kar raha hoon"
-            "scroll_up" -> "Upar scroll kar raha hoon"
-            "back" -> "Back ja raha hoon"
-            "home" -> "Home ja raha hoon"
-            "recent" -> "Recent apps dekh raha hoon"
-            "open_app" -> "App khol raha hoon"
-            "open_url" -> "URL khol raha hoon"
-            "tap_xy" -> "Tap kar raha hoon"
-            "long_press" -> "Long press kar raha hoon"
-            "swipe" -> "Swipe kar raha hoon"
-            "screenshot" -> "Screenshot le raha hoon"
-            "copy" -> "Copy kar raha hoon"
-            "paste" -> "Paste kar raha hoon"
-            "select_all" -> "Sab select kar raha hoon"
-            "open_notifications" -> "Notifications dekh raha hoon"
-            "wait" -> "Ruk raha hoon"
-            "done" -> "Ho gaya"
+            "click" -> "Tocando"
+            "type" -> "Escribiendo"
+            "scroll_down" -> "Desplazando hacia abajo"
+            "scroll_up" -> "Desplazando hacia arriba"
+            "back" -> "Volviendo atrás"
+            "home" -> "Yendo al inicio"
+            "recent" -> "Viendo apps recientes"
+            "open_app" -> "Abriendo la app"
+            "open_url" -> "Abriendo la URL"
+            "tap_xy" -> "Tocando la pantalla"
+            "long_press" -> "Manteniendo pulsado"
+            "swipe" -> "Deslizando"
+            "screenshot" -> "Tomando captura"
+            "copy" -> "Copiando"
+            "paste" -> "Pegando"
+            "select_all" -> "Seleccionando todo"
+            "open_notifications" -> "Viendo notificaciones"
+            "wait" -> "Esperando"
+            "done" -> "Listo"
             else -> action
         }
     }

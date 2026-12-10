@@ -37,10 +37,10 @@ class AgentTtsManager(private val context: Context) : TextToSpeech.OnInitListene
         if (status == TextToSpeech.SUCCESS) {
             val languageCode = SecureKeyStore.getDefaultLanguage(context)
             val locale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                Locale.Builder().setLanguage(languageCode).setRegion("IN").build()
+                Locale.Builder().setLanguage(languageCode).setRegion(if (languageCode == "es") "US" else "IN").build()
             } else {
                 @Suppress("DEPRECATION")
-                Locale(languageCode, "IN")
+                Locale(languageCode, if (languageCode == "es") "US" else "IN")
             }
             val result = tts?.setLanguage(locale)
 

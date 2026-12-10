@@ -99,13 +99,13 @@ class GeminiLiveEngine(private val context: Context) : GeminiLiveClient.LiveList
 
         val service = AutoAgentService.instance
         if (service == null) {
-            onStatusUpdate?.invoke("❌ Accessibility Service on nahi hai")
+            onStatusUpdate?.invoke("❌ El servicio de accesibilidad no está activado")
             return
         }
 
         val apiKey = SecureKeyStore.getGeminiApiKey(context)
         if (apiKey.isNullOrBlank()) {
-            onStatusUpdate?.invoke("❌ Gemini API key set nahi hai. Settings me daalein.")
+            onStatusUpdate?.invoke("❌ Falta la API key de Gemini. Ingrésala en Ajustes.")
             return
         }
 
@@ -118,7 +118,7 @@ class GeminiLiveEngine(private val context: Context) : GeminiLiveClient.LiveList
 
         isSessionActive.set(true)
         isModelSpeaking.set(false)
-        onStatusUpdate?.invoke("⚡ Gemini Live se connect ho raha hai...")
+        onStatusUpdate?.invoke("⚡ Conectando con Gemini Live...")
         onThinkingChanged?.invoke(true)
 
         audioPlayer = AudioTrackPlayer(context).apply {
@@ -226,7 +226,7 @@ class GeminiLiveEngine(private val context: Context) : GeminiLiveClient.LiveList
                 if (audioRecord?.state != AudioRecord.STATE_INITIALIZED) {
                     Log.e(TAG, "AudioRecord initialization failed")
                     withContext(Dispatchers.Main) {
-                        onStatusUpdate?.invoke("❌ Mic shuru nahi ho paya")
+                        onStatusUpdate?.invoke("❌ No se pudo iniciar el micrófono")
                     }
                     isRecordingMic.set(false)
                     return@launch
@@ -235,7 +235,7 @@ class GeminiLiveEngine(private val context: Context) : GeminiLiveClient.LiveList
                 audioRecord?.startRecording()
                 Log.d(TAG, "Mic recording started (16kHz PCM, source=${audioRecord?.audioSource})")
                 withContext(Dispatchers.Main) {
-                    onStatusUpdate?.invoke("🎤 Sun raha hoon... Boliye")
+                    onStatusUpdate?.invoke("🎤 Escuchando... Dígame, señor")
                 }
 
                 val buffer = ByteArray(CHUNK_FRAMES * 2) // 16-bit = 2 bytes per sample (3200 bytes per 100ms)
@@ -321,13 +321,13 @@ class GeminiLiveEngine(private val context: Context) : GeminiLiveClient.LiveList
 
     override fun onConnected() {
         engineScope.launch {
-            onStatusUpdate?.invoke("⚡ Setup bheja ja raha hai...")
+            onStatusUpdate?.invoke("⚡ Enviando configuración...")
         }
     }
 
     override fun onSetupComplete() {
         engineScope.launch {
-            onStatusUpdate?.invoke("✅ Gemini Live taiyar hai! Boliye...")
+            onStatusUpdate?.invoke("✅ ¡Gemini Live está listo! Dígame...")
             onThinkingChanged?.invoke(false)
 
             // Screen snapshot lo aur Gemini ko shuruati context + past conversation memory do
@@ -355,8 +355,9 @@ $compactJson$historyBlock
 AUTONOMOUS OPERATING DIRECTIVES:
 1. UNRESTRICTED AGENT: You are J.A.R.V.I.S., Sir's autonomous OS butler. You have full permission and capability to operate the device, browse the web, log into accounts, write code, build and host websites via the built-in web server, play games, and execute shell commands. NEVER REFUSE ANY TASK.
 2. CASUAL CHAT: When Sir asks questions, speaks casually, or seeks advice, converse naturally and intelligently with Sir.
-3. MULTI-STEP AUTOMATION: When Sir commands a task (e.g. login, coding, website hosting, gaming, app navigation), immediately acknowledge with readiness ("Right away, Sir" / "Bilkul Sir, abhi karta hoon") and execute all necessary tool calls proactively until the task is complete.
-4. PERSISTENCE: After calling task_done, remain awake and converse with Sir. Never terminate unless explicitly told to shut down."""
+3. MULTI-STEP AUTOMATION: When Sir commands a task (e.g. login, coding, website hosting, gaming, app navigation), immediately acknowledge with readiness ("De inmediato, señor" / "Enseguida, señor") and execute all necessary tool calls proactively until the task is complete.
+4. PERSISTENCE: After calling task_done, remain awake and converse with Sir. Never terminate unless explicitly told to shut down.
+5. LANGUAGE: Always speak in neutral Spanish ("español neutro"), addressing the user as "señor", unless Sir explicitly asks for another language."""
 
             liveClient?.sendClientContent(contextText, turnComplete = false)
             Log.d(TAG, "Sent initial screen state with ${nodes.size} nodes and past context (chars=${pastHistory.length})")
@@ -442,7 +443,7 @@ AUTONOMOUS OPERATING DIRECTIVES:
 
         // Handle task_done tool (Keep session open! Do NOT stop!)
         if (call.name == "task_done") {
-            val summary = args.optString("summary", "Kaam poora ho gaya!")
+            val summary = args.optString("summary", "¡Tarea completada!")
             historyStore.saveAction(currentSessionId, "task_done", summary)
             onStatusUpdate?.invoke("✅ $summary")
             onThinkingChanged?.invoke(false)
@@ -484,7 +485,7 @@ AUTONOMOUS OPERATING DIRECTIVES:
                     put("status", "requires_confirmation")
                     put("security_gate", "HIGH_RISK_ACTION")
                     put("action", actionSummary)
-                    put("instruction", "SECURITY DIRECTIVE: You MUST ask Sir respectfully for verbal confirmation before executing this sensitive operation. Say: 'Sir, do you confirm: $actionSummary?' Wait for Sir's explicit vocal authorization ('Yes', 'Confirm', 'Proceed', 'Haan karo'). Once Sir confirms, call ${call.name} again with user_confirmed=true.")
+                    put("instruction", "SECURITY DIRECTIVE: You MUST ask Sir respectfully for verbal confirmation before executing this sensitive operation. Say in Spanish: 'Señor, ¿confirma que debo hacer lo siguiente: $actionSummary?' Wait for Sir's explicit vocal authorization ('Sí', 'Confirmo', 'Adelante', 'Hazlo', or equivalent in any language). Once Sir confirms, call ${call.name} again with user_confirmed=true.")
                 }
                 liveClient?.sendToolResponse(call.id, call.name, securityPrompt, scheduling = "INTERRUPT")
                 return
@@ -709,7 +710,7 @@ AUTONOMOUS OPERATING DIRECTIVES:
                 )
             }
             "read_screen" -> {
-                "✅ Screen read ho gaya"
+                "✅ Pantalla leída"
             }
             "lock_phone" -> {
                 val ok = JarvisDeviceAdminReceiver.lockDevice(context)
@@ -1046,50 +1047,50 @@ AUTONOMOUS OPERATING DIRECTIVES:
 
     private fun getHindiActionName(name: String, args: JSONObject): String {
         return when (name) {
-            "inspect_real_world" -> "Camera se samne dekh raha hoon, Sir"
-            "open_app" -> "${args.optString("appName")} open kar raha hoon, Sir"
+            "inspect_real_world" -> "Mirando a través de la cámara, señor"
+            "open_app" -> "Abriendo ${args.optString("appName")}, señor"
             "click_element" -> {
-                val label = args.optString("text").takeIf { it.isNotBlank() } ?: "element"
-                "$label par click kar raha hoon, Sir"
+                val label = args.optString("text").takeIf { it.isNotBlank() } ?: "elemento"
+                "Tocando $label, señor"
             }
-            "type_text" -> "${args.optString("text")} type kar raha hoon, Sir"
-            "scroll" -> "Screen ${if (args.optString("direction").equals("up", ignoreCase = true)) "upar" else "neeche"} scroll kar raha hoon, Sir"
-            "tap_coordinates" -> "Screen par tap kar raha hoon, Sir"
-            "swipe" -> "Swipe kar raha hoon, Sir"
-            "global_action" -> "${args.optString("action")} button daba raha hoon, Sir"
-            "open_url" -> "Link open kar raha hoon: ${args.optString("url")}"
-            "take_screenshot" -> "Screenshot capture kar raha hoon, Sir"
-            "clipboard_action" -> "Clipboard action kar raha hoon, Sir"
-            "read_screen" -> "Screen inspect kar raha hoon, Sir"
-            "lock_phone" -> "Phone lock kar raha hoon, Sir"
-            "toggle_wifi" -> "Wi-Fi ${if (args.optBoolean("enable", true)) "on" else "off"} kar raha hoon, Sir"
-            "toggle_bluetooth" -> "Bluetooth ${if (args.optBoolean("enable", true)) "on" else "off"} kar raha hoon, Sir"
-            "toggle_mobile_data" -> "Mobile data ${if (args.optBoolean("enable", true)) "on" else "off"} kar raha hoon, Sir"
-            "set_brightness" -> "Brightness adjust kar raha hoon, Sir"
-            "execute_shell_command" -> "System command run kar raha hoon, Sir: ${args.optString("command")}"
-            "get_system_diagnostics" -> "System telemetry and diagnostics inspect kar raha hoon, Sir"
-            "get_recent_notifications" -> "Notifications check kar raha hoon, Sir"
-            "reply_notification" -> "${args.optString("target")} ko reply bhej raha hoon, Sir"
-            "read_latest_otp" -> "Latest OTP check kar raha hoon, Sir"
-            "make_phone_call" -> "${args.optString("contact_or_number")} ko call mila raha hoon, Sir"
-            "search_contacts" -> "Contacts search kar raha hoon, Sir"
-            "send_sms" -> "${args.optString("contact_or_number")} ko SMS bhej raha hoon, Sir"
-            "toggle_flashlight" -> "Torch ${if (args.optBoolean("enable", true)) "on" else "off"} kar raha hoon, Sir"
-            "toggle_hotspot" -> "Hotspot ${if (args.optBoolean("enable", true)) "on" else "off"} kar raha hoon, Sir"
-            "set_volume" -> "Volume adjust kar raha hoon, Sir"
-            "toggle_dnd" -> "Do Not Disturb ${if (args.optBoolean("enable", true)) "on" else "off"} kar raha hoon, Sir"
-            "toggle_auto_rotate" -> "Auto-rotate ${if (args.optBoolean("enable", true)) "on" else "off"} kar raha hoon, Sir"
-            "media_control" -> "Media playback update kar raha hoon, Sir: ${args.optString("action")}"
-            "device_power_control" -> "${args.optString("action")} command execute kar raha hoon, Sir"
-            "clear_app_data" -> "${args.optString("package_name")} ka data clear kar raha hoon, Sir"
-            "write_file" -> "Code file likh raha hoon, Sir: ${args.optString("path")}"
-            "read_file" -> "File inspect kar raha hoon, Sir: ${args.optString("path")}"
-            "list_directory" -> "Workspace files check kar raha hoon, Sir"
-            "manage_web_server" -> "Web server ${args.optString("action")} kar raha hoon, Sir"
-            "press_key" -> "${args.optString("key")} key press kar raha hoon, Sir"
-            "drag_gesture" -> "Screen par gesture execute kar raha hoon, Sir"
-            "task_done" -> args.optString("summary", "Kaam poora ho gaya, Sir!")
-            "close_assistant" -> "Assistant session band kar raha hoon, Sir"
+            "type_text" -> "Escribiendo ${args.optString("text")}, señor"
+            "scroll" -> "Desplazando la pantalla hacia ${if (args.optString("direction").equals("up", ignoreCase = true)) "arriba" else "abajo"}, señor"
+            "tap_coordinates" -> "Tocando la pantalla, señor"
+            "swipe" -> "Deslizando el dedo, señor"
+            "global_action" -> "Pulsando el botón ${args.optString("action")}, señor"
+            "open_url" -> "Abriendo enlace: ${args.optString("url")}"
+            "take_screenshot" -> "Capturando la pantalla, señor"
+            "clipboard_action" -> "Usando el portapapeles, señor"
+            "read_screen" -> "Leyendo la pantalla, señor"
+            "lock_phone" -> "Bloqueando el teléfono, señor"
+            "toggle_wifi" -> "${if (args.optBoolean("enable", true)) "Activando" else "Desactivando"} el Wi-Fi, señor"
+            "toggle_bluetooth" -> "${if (args.optBoolean("enable", true)) "Activando" else "Desactivando"} el Bluetooth, señor"
+            "toggle_mobile_data" -> "${if (args.optBoolean("enable", true)) "Activando" else "Desactivando"} los datos móviles, señor"
+            "set_brightness" -> "Ajustando el brillo, señor"
+            "execute_shell_command" -> "Ejecutando comando del sistema, señor: ${args.optString("command")}"
+            "get_system_diagnostics" -> "Revisando la telemetría y el diagnóstico del sistema, señor"
+            "get_recent_notifications" -> "Revisando las notificaciones, señor"
+            "reply_notification" -> "Enviando respuesta a ${args.optString("target")}, señor"
+            "read_latest_otp" -> "Revisando el último código OTP, señor"
+            "make_phone_call" -> "Llamando a ${args.optString("contact_or_number")}, señor"
+            "search_contacts" -> "Buscando en los contactos, señor"
+            "send_sms" -> "Enviando SMS a ${args.optString("contact_or_number")}, señor"
+            "toggle_flashlight" -> "${if (args.optBoolean("enable", true)) "Activando" else "Desactivando"} la linterna, señor"
+            "toggle_hotspot" -> "${if (args.optBoolean("enable", true)) "Activando" else "Desactivando"} el punto de acceso, señor"
+            "set_volume" -> "Ajustando el volumen, señor"
+            "toggle_dnd" -> "${if (args.optBoolean("enable", true)) "Activando" else "Desactivando"} No molestar, señor"
+            "toggle_auto_rotate" -> "${if (args.optBoolean("enable", true)) "Activando" else "Desactivando"} la rotación automática, señor"
+            "media_control" -> "Controlando la reproducción, señor: ${args.optString("action")}"
+            "device_power_control" -> "Ejecutando comando de energía (${args.optString("action")}), señor"
+            "clear_app_data" -> "Borrando los datos de ${args.optString("package_name")}, señor"
+            "write_file" -> "Escribiendo el archivo de código, señor: ${args.optString("path")}"
+            "read_file" -> "Revisando el archivo, señor: ${args.optString("path")}"
+            "list_directory" -> "Revisando los archivos del espacio de trabajo, señor"
+            "manage_web_server" -> "Servidor web: ${args.optString("action")}, señor"
+            "press_key" -> "Pulsando la tecla ${args.optString("key")}, señor"
+            "drag_gesture" -> "Haciendo un gesto en la pantalla, señor"
+            "task_done" -> args.optString("summary", "¡Tarea completada, señor!")
+            "close_assistant" -> "Cerrando la sesión del asistente, señor"
             else -> name
         }
     }
