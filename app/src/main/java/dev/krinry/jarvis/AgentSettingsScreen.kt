@@ -208,15 +208,15 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                "SYSTEM PROTOCOLS",
+                                "PROTOCOLOS DEL SISTEMA",
                                 color = DarkOnSurface,
                                 fontWeight = FontWeight.Black,
                                 fontSize = 18.sp,
                                 letterSpacing = 2.sp
                             )
                             Text(
-                                if (engineMode == SecureKeyStore.ENGINE_GEMINI_LIVE) "Gemini 3.8 Live Multimodal Core"
-                                else "Groq LLaMA Edge Engine",
+                                if (engineMode == SecureKeyStore.ENGINE_GEMINI_LIVE) "Núcleo multimodal Gemini 3.8 Live"
+                                else "Motor Groq LLaMA Edge",
                                 color = StarkCyan,
                                 fontSize = 12.sp,
                                 letterSpacing = 0.5.sp
@@ -242,14 +242,14 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                if (agentEnabled) "OVERLAY ARC REACTOR ACTIVE" else "OVERLAY ARC REACTOR OFFLINE",
+                                if (agentEnabled) "REACTOR ARC SUPERPUESTO ACTIVO" else "REACTOR ARC SUPERPUESTO INACTIVO",
                                 color = DarkOnSurface,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
                                 letterSpacing = 0.5.sp
                             )
                             Text(
-                                if (agentEnabled) "Tap floating reactor or say 'Hey Jarvis'" else "Toggle on to launch floating HUD",
+                                if (agentEnabled) "Toca el reactor flotante o di 'Hey Jarvis'" else "Actívalo para mostrar el HUD flotante",
                                 color = DarkOnSurfaceVariant,
                                 fontSize = 11.sp
                             )
@@ -275,16 +275,16 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(24.dp))
 
             // ===== IRON MAN SYSTEM AUTHORITY =====
-            SectionHeader("Iron Man System Authority", Icons.Default.Shield)
+            SectionHeader("Autoridad del sistema Iron Man", Icons.Default.Shield)
 
             // 1. Shizuku Shell Bridge (Root / ADB power)
             PermissionRow(
                 icon = Icons.Default.Terminal,
-                title = "Shizuku Shell Authority",
+                title = "Autoridad de shell Shizuku",
                 subtitle = when {
-                    hasShizukuPermission -> "ADB Shell access granted (Full Phone Control)"
-                    isShizukuAvailable -> "Shizuku service running • Tap to authorize"
-                    else -> "Tap to open/start Shizuku for ADB authority"
+                    hasShizukuPermission -> "Acceso ADB Shell concedido (control total del teléfono)"
+                    isShizukuAvailable -> "Servicio Shizuku activo • Toca para autorizar"
+                    else -> "Toca para abrir o iniciar Shizuku (autoridad ADB)"
                 },
                 isGranted = hasShizukuPermission
             ) {
@@ -295,7 +295,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                     if (shizukuIntent != null) {
                         context.startActivity(shizukuIntent)
                     } else {
-                        Toast.makeText(context, "Install & start Shizuku for full ADB phone authority", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "Instala e inicia Shizuku para tener autoridad ADB total", Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -303,22 +303,22 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
             // 2. Device Administrator
             PermissionRow(
                 icon = Icons.Default.AdminPanelSettings,
-                title = "Device Administrator",
-                subtitle = if (isDeviceAdminActive) "Active (Instant lock & security power)" else "Tap to activate screen locking & admin policies",
+                title = "Administrador del dispositivo",
+                subtitle = if (isDeviceAdminActive) "Activo (bloqueo instantáneo y seguridad)" else "Toca para activar el bloqueo de pantalla y las políticas de administrador",
                 isGranted = isDeviceAdminActive
             ) {
                 if (!isDeviceAdminActive) {
                     context.startActivity(JarvisDeviceAdminReceiver.createEnableAdminIntent(context))
                 } else {
-                    Toast.makeText(context, "Device Administrator is already active", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "El administrador del dispositivo ya está activo", Toast.LENGTH_SHORT).show()
                 }
             }
 
             // 3. Accessibility Service
             PermissionRow(
                 icon = Icons.Default.Accessibility,
-                title = "Accessibility Service",
-                subtitle = "Read active screen UI tree & gestures",
+                title = "Servicio de accesibilidad",
+                subtitle = "Leer la interfaz de la pantalla y hacer gestos",
                 isGranted = isAccessibilityEnabled
             ) {
                 context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
@@ -327,8 +327,8 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
             // 4. Display Over Apps
             PermissionRow(
                 icon = Icons.Default.Layers,
-                title = "Display Over Apps",
-                subtitle = "Floating Arc-Reactor HUD",
+                title = "Mostrar sobre otras apps",
+                subtitle = "HUD flotante del reactor Arc",
                 isGranted = hasOverlayPermission
             ) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -339,8 +339,8 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
             // 5. Microphone
             PermissionRow(
                 icon = Icons.Default.Mic,
-                title = "Microphone",
-                subtitle = "Real-time 16kHz voice streaming",
+                title = "Micrófono",
+                subtitle = "Transmisión de voz en tiempo real a 16 kHz",
                 isGranted = hasAudioPermission
             ) {
                 audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -349,8 +349,8 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
             // 6. Notification Intelligence (OTP detection, Read & Reply)
             PermissionRow(
                 icon = Icons.Default.NotificationsActive,
-                title = "Notification Intelligence",
-                subtitle = if (isNotificationAccessGranted) "Active (Inline replies, OTP interception & reading)" else "Tap to enable notification listener for messages & OTPs",
+                title = "Inteligencia de notificaciones",
+                subtitle = if (isNotificationAccessGranted) "Activo (respuestas en línea, interceptación y lectura de códigos OTP)" else "Toca para activar el acceso a notificaciones (mensajes y códigos OTP)",
                 isGranted = isNotificationAccessGranted
             ) {
                 context.startActivity(JarvisNotificationListenerService.createNotificationSettingsIntent())
@@ -359,8 +359,8 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
             // 7. Telecom Authority (Phone Calls, Contacts, SMS)
             PermissionRow(
                 icon = Icons.Default.PhoneInTalk,
-                title = "Telecom Authority",
-                subtitle = if (hasTelecomPermissions) "Active (Phone calls, contact directory, SMS)" else "Tap to authorize phone calling, contacts & SMS",
+                title = "Autoridad de telefonía",
+                subtitle = if (hasTelecomPermissions) "Activo (llamadas, contactos, SMS)" else "Toca para autorizar llamadas, contactos y SMS",
                 isGranted = hasTelecomPermissions
             ) {
                 telecomPermissionLauncher.launch(
@@ -375,8 +375,8 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
             // 8. Camera Optic Vision (Look at real world)
             PermissionRow(
                 icon = Icons.Default.CameraAlt,
-                title = "Camera Optic Vision",
-                subtitle = if (hasCameraPermission) "Active (Real-world object & document perception)" else "Tap to authorize camera for 'Jarvis look at this'",
+                title = "Visión óptica con cámara",
+                subtitle = if (hasCameraPermission) "Activo (reconoce objetos y documentos del mundo real)" else "Toca para autorizar la cámara ('Jarvis, mira esto')",
                 isGranted = hasCameraPermission
             ) {
                 cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
@@ -391,7 +391,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        if (allReady) "✅ All set! Tap floating bubble to speak." else "⚠️ Grant all permissions above.",
+                        if (allReady) "✅ ¡Todo listo! Toca la burbuja flotante para hablar." else "⚠️ Concede todos los permisos de arriba.",
                         fontSize = 13.sp, color = if (allReady) JarvisSuccess else JarvisError, textAlign = TextAlign.Center
                     )
                 }
@@ -400,7 +400,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(24.dp))
 
             // ===== ENGINE SELECTOR (GEMINI LIVE vs GROQ) =====
-            SectionHeader("AI Engine Selection", Icons.Default.ElectricBolt)
+            SectionHeader("Selección del motor de IA", Icons.Default.ElectricBolt)
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Gemini Live Tab
@@ -419,7 +419,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                         Icon(Icons.Default.Bolt, null, tint = if (isGemini) JarvisPrimary else DarkOnSurfaceVariant)
                         Spacer(Modifier.height(6.dp))
                         Text("Gemini Live", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (isGemini) Color.White else DarkOnSurface)
-                        Text("Real-time Audio+Tools", fontSize = 11.sp, color = DarkOnSurfaceVariant, textAlign = TextAlign.Center)
+                        Text("Audio en tiempo real + herramientas", fontSize = 11.sp, color = DarkOnSurfaceVariant, textAlign = TextAlign.Center)
                     }
                 }
 
@@ -438,7 +438,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                     Column(Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Default.Forum, null, tint = if (isGroq) JarvisSecondary else DarkOnSurfaceVariant)
                         Spacer(Modifier.height(6.dp))
-                        Text("Groq Engine", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (isGroq) Color.White else DarkOnSurface)
+                        Text("Motor Groq", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (isGroq) Color.White else DarkOnSurface)
                         Text("Whisper + Chat API", fontSize = 11.sp, color = DarkOnSurfaceVariant, textAlign = TextAlign.Center)
                     }
                 }
@@ -450,7 +450,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
             // GEMINI LIVE API CONFIGURATION
             // =================================================================
             if (engineMode == SecureKeyStore.ENGINE_GEMINI_LIVE) {
-                SectionHeader("Gemini Live API Settings", Icons.Default.SettingsVoice)
+                SectionHeader("Ajustes de la API de Gemini Live", Icons.Default.SettingsVoice)
 
                 // Gemini API Key Input
                 Surface(
@@ -458,7 +458,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                     shape = RoundedCornerShape(16.dp), color = DarkCard
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Google Gemini API Key", fontSize = 12.sp, color = DarkOnSurfaceVariant, fontWeight = FontWeight.Medium)
+                        Text("API key de Google Gemini", fontSize = 12.sp, color = DarkOnSurfaceVariant, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.height(6.dp))
                         OutlinedTextField(
                             value = geminiApiKey,
@@ -477,7 +477,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "✨ Gemini Live API enables instant bidirectional voice streaming, native 24kHz Hindi speech (TTS), real-time STT, and direct UI action tools.",
+                            "✨ La API Gemini Live permite voz bidireccional instantánea, voz nativa a 24 kHz (TTS), reconocimiento de voz en tiempo real y herramientas de acción directa sobre la interfaz.",
                             fontSize = 11.sp, color = JarvisAccent.copy(alpha = 0.9f)
                         )
                     }
@@ -489,7 +489,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                     shape = RoundedCornerShape(16.dp), color = DarkCard
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Live Model", fontSize = 12.sp, color = DarkOnSurfaceVariant, fontWeight = FontWeight.Medium)
+                        Text("Modelo Live", fontSize = 12.sp, color = DarkOnSurfaceVariant, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.height(6.dp))
                         ExposedDropdownMenuBox(
                             expanded = geminiModelExpanded,
@@ -532,7 +532,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                     shape = RoundedCornerShape(16.dp), color = DarkCard
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Assistant Voice", fontSize = 12.sp, color = DarkOnSurfaceVariant, fontWeight = FontWeight.Medium)
+                        Text("Voz del asistente", fontSize = 12.sp, color = DarkOnSurfaceVariant, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.height(6.dp))
                         ExposedDropdownMenuBox(
                             expanded = geminiVoiceExpanded,
@@ -574,7 +574,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
             // GROQ CONFIGURATION (KEPT FOR COMPATIBILITY)
             // =================================================================
             if (engineMode == SecureKeyStore.ENGINE_GROQ) {
-                SectionHeader("Groq Configuration", Icons.Default.Hub)
+                SectionHeader("Configuración de Groq", Icons.Default.Hub)
 
                 // Provider dropdown
                 Surface(
@@ -582,7 +582,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                     shape = RoundedCornerShape(16.dp), color = DarkCard
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Provider", fontSize = 12.sp, color = DarkOnSurfaceVariant, fontWeight = FontWeight.Medium)
+                        Text("Proveedor", fontSize = 12.sp, color = DarkOnSurfaceVariant, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.height(6.dp))
                         ExposedDropdownMenuBox(expanded = providerExpanded, onExpandedChange = { providerExpanded = it }) {
                             OutlinedTextField(
@@ -632,7 +632,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                                 groqApiKey = newKey
                                 selectedProvider.saveApiKey(context, newKey)
                             },
-                            placeholder = { Text("Enter API key...") },
+                            placeholder = { Text("Ingresa la API key...") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
@@ -647,35 +647,35 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(16.dp))
 
                 // Models section
-                SectionHeader("Models", Icons.Default.Psychology)
-                SettingsRow(Icons.Default.AutoAwesome, "Primary Model",
+                SectionHeader("Modelos", Icons.Default.Psychology)
+                SettingsRow(Icons.Default.AutoAwesome, "Modelo principal",
                     primaryModel.ifEmpty { selectedProvider.defaultModel }, JarvisSecondary
                 ) { modelPickerTarget = "primary"; showModelPicker = true }
 
-                SettingsRow(Icons.Default.SwapHoriz, "Fallback Model",
+                SettingsRow(Icons.Default.SwapHoriz, "Modelo de respaldo",
                     fallbackModel.ifEmpty { selectedProvider.defaultFallbackModel }, JarvisAccent
                 ) { modelPickerTarget = "fallback"; showModelPicker = true }
             }
 
             Spacer(Modifier.height(16.dp))
-            SectionHeader("Iron Man Butler Controls", Icons.Default.RecordVoiceOver)
+            SectionHeader("Controles del mayordomo Iron Man", Icons.Default.RecordVoiceOver)
 
             SwitchRow(
                 icon = Icons.Default.Mic,
-                title = "Always-On 'Hey Jarvis' Wake Word",
-                subtitle = "Summon Jarvis hands-free by speaking 'Hey Jarvis' anytime",
+                title = "Palabra de activación 'Hey Jarvis' siempre activa",
+                subtitle = "Invoca a Jarvis sin tocar nada diciendo 'Hey Jarvis' en cualquier momento",
                 checked = wakeWordEnabled,
                 iconColor = JarvisAccent
             ) { enabled ->
                 wakeWordEnabled = enabled
                 SecureKeyStore.setWakeWordEnabled(context, enabled)
-                Toast.makeText(context, if (enabled) "Wake word listener activated" else "Wake word deactivated", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, if (enabled) "Palabra de activación activada" else "Palabra de activación desactivada", Toast.LENGTH_SHORT).show()
             }
 
             SwitchRow(
                 icon = Icons.Default.GraphicEq,
-                title = "Marvel Sci-Fi Sound Effects",
-                subtitle = "HUD bootup hum, repulsor action chirp & confirmation tones",
+                title = "Efectos de sonido de ciencia ficción",
+                subtitle = "Zumbido de arranque del HUD, sonido del repulsor y tonos de confirmación",
                 checked = soundEffectsEnabled,
                 iconColor = JarvisSecondary
             ) { enabled ->
@@ -687,7 +687,7 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
             }
 
             Spacer(Modifier.height(16.dp))
-            SectionHeader("Offline Memory & Context", Icons.Default.History)
+            SectionHeader("Memoria y contexto sin conexión", Icons.Default.History)
 
             val historyStore = remember { ConversationHistoryStore.getInstance(context) }
             var messageCount by remember(refreshKey) { mutableIntStateOf(historyStore.getMessageCount()) }
@@ -707,9 +707,9 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                         }
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Persistent Conversation Memory", fontWeight = FontWeight.Medium, fontSize = 15.sp, color = DarkOnSurface)
+                            Text("Memoria persistente de conversaciones", fontWeight = FontWeight.Medium, fontSize = 15.sp, color = DarkOnSurface)
                             Text(
-                                if (messageCount == 0) "No conversations stored yet" else "$messageCount entries stored offline",
+                                if (messageCount == 0) "Aún no hay conversaciones guardadas" else "$messageCount entradas guardadas sin conexión",
                                 fontSize = 12.sp, color = DarkOnSurfaceVariant
                             )
                         }
@@ -717,15 +717,15 @@ fun AgentSettingsScreen(onBack: () -> Unit) {
                             IconButton(onClick = {
                                 historyStore.clearAllHistory()
                                 messageCount = 0
-                                Toast.makeText(context, "Memory cleared", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Memoria borrada", Toast.LENGTH_SHORT).show()
                             }) {
-                                Icon(Icons.Default.DeleteOutline, "Clear History", tint = DarkOnSurfaceVariant)
+                                Icon(Icons.Default.DeleteOutline, "Borrar historial", tint = DarkOnSurfaceVariant)
                             }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Jarvis automatically saves all user conversations, timestamps, and task summaries offline so context is never lost across sessions.",
+                        "Jarvis guarda automáticamente todas tus conversaciones, fechas y resúmenes de tareas sin conexión, para no perder el contexto entre sesiones.",
                         fontSize = 11.sp, color = DarkOnSurfaceVariant
                     )
                 }
@@ -816,7 +816,7 @@ private fun PermissionRow(icon: ImageVector, title: String, subtitle: String, is
                 }
             } else {
                 Box(Modifier.clip(RoundedCornerShape(8.dp)).background(StarkCyan).padding(horizontal = 14.dp, vertical = 6.dp)) {
-                    Text("Grant", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Conceder", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -883,15 +883,15 @@ private fun ModelPickerDialog(context: Context, target: String, onSelect: (Strin
     }
 
     AlertDialog(onDismissRequest = onDismiss,
-        title = { Text(if (target == "primary") "Primary Model" else "Fallback Model") },
+        title = { Text(if (target == "primary") "Modelo principal" else "Modelo de respaldo") },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 450.dp)) {
-                OutlinedTextField(value = searchQuery, onValueChange = { searchQuery = it }, placeholder = { Text("Search models...") },
+                OutlinedTextField(value = searchQuery, onValueChange = { searchQuery = it }, placeholder = { Text("Buscar modelos...") },
                     singleLine = true, leadingIcon = { Icon(Icons.Default.Search, null) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp))
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = showFreeOnly, onCheckedChange = { showFreeOnly = it })
-                    Text("Free only", fontSize = 14.sp)
+                    Text("Solo gratuitos", fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
                     Text("${filteredModels.size} models", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -900,7 +900,7 @@ private fun ModelPickerDialog(context: Context, target: String, onSelect: (Strin
                     Box(Modifier.fillMaxWidth().height(100.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 } else if (filteredModels.isEmpty()) {
                     Box(Modifier.fillMaxWidth().height(100.dp), contentAlignment = Alignment.Center) {
-                        Text("No models found\nCheck API key", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("No se encontraron modelos\nRevisa la API key", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
@@ -923,7 +923,7 @@ private fun ModelPickerDialog(context: Context, target: String, onSelect: (Strin
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
         dismissButton = {}
     )
 }

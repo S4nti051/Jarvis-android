@@ -86,7 +86,7 @@ fun StarkMainScreen() {
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "COMMAND DECK",
+                                text = "CENTRO DE MANDO",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 letterSpacing = 1.sp,
@@ -116,7 +116,7 @@ fun StarkMainScreen() {
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "PROTOCOLS",
+                                text = "PROTOCOLOS",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 letterSpacing = 1.sp,
