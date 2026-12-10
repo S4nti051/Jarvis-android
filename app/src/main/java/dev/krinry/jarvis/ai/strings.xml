@@ -1,5 +1,0 @@
-<resources>
-    <string name="app_name">Jarvis</string>
-    <string name="accessibility_service_description">Permite que Jarvis realice acciones y navegue por las apps automáticamente en tu nombre.</string>
-    <string name="agent_service_name">Servicio del agente Jarvis</string>
-</resources>
